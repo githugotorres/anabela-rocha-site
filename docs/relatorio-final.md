@@ -4,14 +4,15 @@
 **Etapa 1.** Título e Open Graph sem "Advocacia". Menu e ligações verificados (zero ligações partidas). Notas internas e TODO passaram a comentários. LinkedIn com ícone SVG no rodapé e nos contactos. Não existiam coordenadas, JSON-LD nem sitemap.
 **Etapa 2.** Marca d'água AR fixa, por trás do conteúdo, a 4% (3% no telemóvel), com a mesma imagem de 15 KB.
 **Etapa 3.** Página `consultores.html` (conteúdo, o que se oferece, formulário de pedido de reunião), secção resumida no início, menu, rodapé e `sitemap.xml`.
-**Etapa 4.** Script `apps-script/Codigo.gs` com validação no servidor, proteção de fórmulas, honeypot, limite por minuto, email só com nome, tipo e ligação, colunas Origem e Estado. 113 testes de ataque num servidor simulado. Guia em `docs/formulario-google-sheets.md`. Comparativo com a Climiana em `docs/climiana-problemas.md`.
+**Etapa 4.** Script `apps-script/Codigo.gs` com validação no servidor, proteção de fórmulas, honeypot, limite por minuto, email só com nome, tipo e ligação, colunas Origem e Estado. 132 testes num servidor simulado (ataques e limpeza mensal). Guia em `docs/formulario-google-sheets.md`. Comparativo com a Climiana em `docs/climiana-problemas.md`.
 **Etapa 5.** Opiniões e Parcerias preparadas e escondidas (`docs/ativar-opinioes-parcerias.md`). Caixa de contactos no lugar do erro; formulários escondidos enquanto não houver endereço de envio.
-**Etapa 6.** Política de privacidade só com o confirmado; pontos por decidir em `docs/falta-da-dra-anabela.md`.
+**Etapa 6.** Política de privacidade aprovada pela Dra. Anabela em 10/12/2026 (fundamento, conservação de 12 meses, acessos, prazo de resposta), sem `noindex` e com data de atualização. Os dois formulários passaram a pedir só "Li a política de privacidade." Pontos ainda em aberto em `docs/falta-da-dra-anabela.md`.
+**Etapa 8.** Formulários ligados ao Web App do Apps Script (`config.js`) e testados no site publicado. Limpeza mensal dos pedidos com mais de 12 meses, salvo Estado Cliente (`docs/limpeza-mensal.md`), por instalar na conta da Dra. Anabela.
 **Etapa 7.** Contraste (axe a zero), Lighthouse, imagens, verificação final.
 
 ## Verificação
 - **axe:** 0 violações nas 3 páginas, em computador e telemóvel.
-- **Lighthouse (acessibilidade / boas práticas / SEO):** 100 / 100 / 100 em todas, exceto SEO 63 na política de privacidade, que tem `noindex` de propósito até a Dra. Anabela a aprovar.
+- **Lighthouse (acessibilidade / boas práticas / SEO):** 100 / 100 / 100 em todas, exceto SEO 63 na política de privacidade, medido quando a página ainda tinha `noindex`. Esse `noindex` foi retirado a 10/12/2026 (política aprovada); o SEO da política não foi medido outra vez depois disso.
 - **Desempenho:** início 100 (computador) e 99 (telemóvel, LCP 2,3 s: a fotografia do topo aparece logo, sem animação de entrada, e há uma versão mais leve para telemóvel); consultores e política 100.
 - **CLS:** 0 em todas (resolvido com pré-carregamento dos tipos de letra).
 - **Consola:** 0 erros nas 3 páginas, nos dois formatos.
@@ -37,7 +38,7 @@ Não há imagens geradas por IA no site.
 - **Histórico do Git:** **continua a ter todos esses ficheiros** (o pacote do repositório tem 32 MB; as versões vêm dos commits a2dcdfb e 93b58cb). Sendo o repositório **público**, qualquer pessoa pode descarregá-los do histórico. Limpar implica reescrever o histórico (git filter-repo ou BFG), o que muda o identificador de todos os commits, obriga a um push forçado, e quem tiver um clone ou fork continua a ter os ficheiros. O GitHub guarda cópias em cache e referências durante algum tempo, pelo que para os apagar de vez é preciso pedir ao suporte do GitHub. Não fiz esta limpeza porque é irreversível e muda o repositório todo.
 
 ## O que só se pode fazer fora do código
-- Criar a folha e publicar o script na conta Google da Dra. Anabela (`docs/formulario-google-sheets.md`); verificação em dois passos.
+- ~~Criar a folha e publicar o script na conta Google da Dra. Anabela~~ (feito a 10/12/2026, `docs/formulario-google-sheets.md`). Falta instalar a limpeza mensal (`docs/limpeza-mensal.md`) e apagar à mão os emails de aviso com mais de 12 meses.
 - Ligar o domínio anabelarocha.pt (`docs/dominio-github-pages.md`).
 - Criar o perfil profissional no Google (só depois faz sentido a secção Opiniões).
 - Confirmar as regras de publicidade dos advogados (Estatuto da Ordem dos Advogados) antes de ativar Opiniões e Parcerias.

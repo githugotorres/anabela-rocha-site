@@ -10,10 +10,11 @@ const { execSync, execFileSync } = require('child_process');
 const codigo = fs.readFileSync(process.env.CODIGO || path.join(__dirname, '..', 'Codigo.gs'), 'utf8');
 
 function criarServidor() {
-  const estado = { linhas: [], formatos: [], emails: [], agora: Date.UTC(2026, 11, 10, 12, 0, 5), cache: {}, lockOcupado: false, logs: [] };
+  const estado = { linhas: [], formatos: [], emails: [], agora: Date.UTC(2026, 11, 10, 12, 0, 5), cache: {}, lockOcupado: false, logs: [], gatilhos: [] };
   const folha = {
     getLastRow: () => estado.linhas.length,
     getMaxRows: () => 1000,
+    deleteRow(n) { estado.linhas.splice(n - 1, 1); estado.formatos.splice(n - 1, 1); },
     setFrozenRows() {},
     getSheetId: () => 123,
     getParent: () => ({ getUrl: () => 'https://docs.google.com/spreadsheets/d/ID-DE-TESTE/edit' }),
@@ -23,6 +24,7 @@ function criarServidor() {
         setValue(x) { (estado.linhas[l - 1] = estado.linhas[l - 1] || [])[c - 1] = x; return r; },
         setNumberFormat(f) { for (let j = 0; j < nc; j++) (estado.formatos[l - 1] = estado.formatos[l - 1] || [])[c - 1 + j] = f; return r; },
         setFontWeight() { return r; },
+        getValues() { const out = []; for (let i = 0; i < nl; i++) { const lin = estado.linhas[l - 1 + i] || []; const row = []; for (let j = 0; j < nc; j++) { const v = lin[c - 1 + j]; row.push(v === undefined ? '' : v); } out.push(row); } return out; },
         setDataValidation(regra) { estado.validacao = regra; return r; },
       };
       return r;
@@ -32,6 +34,11 @@ function criarServidor() {
     SpreadsheetApp: {
       getActiveSpreadsheet: () => ({ getSheetByName: () => folha, insertSheet: () => folha }),
       newDataValidation: () => { const b = { requireValueInList(l) { b.lista = l; return b; }, setAllowInvalid() { return b; }, build: () => ({ lista: b.lista }) }; return b; },
+    },
+    ScriptApp: {
+      getProjectTriggers: () => estado.gatilhos.map((g) => ({ getHandlerFunction: () => g.fn, g })),
+      deleteTrigger: (t) => { estado.gatilhos = estado.gatilhos.filter((g) => g !== t.g); },
+      newTrigger: (fn) => { const g = { fn }; const b = { timeBased() { return b; }, onMonthDay(d) { g.dia = d; return b; }, atHour(h) { g.hora = h; return b; }, create() { estado.gatilhos.push(g); return {}; } }; return b; },
     },
     LockService: { getScriptLock: () => ({ waitLock() { if (estado.lockOcupado) throw new Error('timeout'); }, releaseLock() {} }) },
     CacheService: { getScriptCache: () => ({ get: (k) => estado.cache[k] || null, put: (k, v) => { estado.cache[k] = v; } }) },
@@ -184,7 +191,7 @@ console.log('\n7. Folha e email (caminho normal)');
   ok('cabeçalho tem Origem e Estado', c.includes('Origem') && c.includes('Estado'));
   ok('Estado começa em "Novo"', a[2] === 'Novo' && b[2] === 'Novo');
   ok('Origem distingue os dois formulários', a[1] === 'Página inicial' && b[1] === 'Consultores');
-  ok('lista de Estado: Novo, Contactado, Reunião marcada, Fechado', JSON.stringify(s.estado.validacao.lista) === JSON.stringify(['Novo', 'Contactado', 'Reunião marcada', 'Fechado']));
+  ok('lista de Estado: Novo, Contactado, Reunião marcada, Cliente, Fechado', JSON.stringify(s.estado.validacao.lista) === JSON.stringify(['Novo', 'Contactado', 'Reunião marcada', 'Cliente', 'Fechado']));
   ok('consultores guarda agência, imóvel, dias e período', b[6] === 'Agência Exemplo' && b[9] === 'Moradia T3, Braga' && b[10] === 'Segunda, Quarta' && b[11] === 'Tarde');
   const m = s.estado.emails[0];
   ok('email vai para a Dra. Anabela', m.to === 'anabelarocha-46953p@adv.oa.pt');
@@ -216,6 +223,74 @@ console.log('\n8b. Nenhum segredo em todo o histórico do Git');
     try { achados = execFileSync('git', ['grep', '-lE', re, ...commits, '--', '.', ':(exclude)apps-script/testes', ...(nome === 'URL de Web App' ? [':(exclude)config.js'] : [])], { cwd: raiz, maxBuffer: 1 << 26 }).toString(); } catch (e) { achados = e.status === 1 ? '' : 'ERRO NA PESQUISA: ' + e.message; }
     ok(`sem ${nome} em ${commits.length} commits`, achados.trim() === '', achados.trim().split('\n')[0]);
   });
+}
+
+console.log('\n9. Limpeza mensal (12 meses, salvo Cliente)');
+{
+  // "Agora" do simulador: 10/12/2026. O limite é 10/12/2025.
+  const mk = (s, ano, mes, dia) => new s.ctx.Date(Date.UTC(ano, mes - 1, dia, 12, 0, 0));
+  const linha = (data, estadoLinha, nome) => [data, 'Página inicial', estadoLinha, 'Cliente final', 'Fiscalidade', nome, '', nome + '@example.com', '912345678', '', '', '', 'texto', 'Sim', ''];
+  const preparar = () => {
+    const s = criarServidor();
+    s.estado.linhas = [COLUNAS_TESTE.slice(),
+      linha(mk(s, 2025, 1, 5), 'Novo', 'antiga-novo'),                 // linha 2: apaga
+      linha(mk(s, 2025, 1, 5), 'Cliente', 'antiga-cliente'),           // linha 3: fica (Cliente)
+      linha(mk(s, 2025, 1, 5), ' cliente ', 'antiga-cliente-minusc'),  // linha 4: fica (Cliente, com espaços e minúsculas)
+      linha(mk(s, 2025, 12, 9), 'Contactado', 'quase-13-meses'),       // linha 5: apaga (mais de 12 meses)
+      linha(mk(s, 2025, 12, 11), 'Novo', 'quase-12-meses'),            // linha 6: fica (menos de 12 meses)
+      linha(mk(s, 2026, 12, 9), 'Novo', 'recente'),                    // linha 7: fica
+      linha('01/01/2025', 'Novo', 'data-em-texto'),                    // linha 8: fica (sem data válida)
+      linha(mk(s, 2024, 6, 1), 'Fechado', 'antiga-fechada'),           // linha 9: apaga
+      linha(mk(s, 2024, 6, 1), '', 'antiga-sem-estado'),               // linha 10: apaga
+      linha(mk(s, 2024, 6, 1), 'Reunião marcada', 'antiga-reuniao'),   // linha 11: apaga
+    ];
+    return s;
+  };
+  const COLUNAS_TESTE = ['Data e hora', 'Origem', 'Estado', 'Tipo de contacto', 'Área', 'Nome completo', 'Agência', 'Email', 'Telemóvel', 'Imóvel ou processo', 'Dias preferidos', 'Período do dia', 'Assunto', 'Consentimento', 'Teste'];
+  const nomes = (s) => s.estado.linhas.slice(1).map((l) => l[5]);
+  const correr = (s, fn) => vm.runInContext(fn, s.ctx)();
+
+  let s = preparar();
+  correr(s, 'verPedidosAntigos');
+  ok('verPedidosAntigos não apaga nada', s.estado.linhas.length === 11);
+  ok('verPedidosAntigos diz quantas apagaria (5) e quais', s.estado.logs[0].includes('apagadas: 5 (linhas 2, 5, 9, 10, 11)'), s.estado.logs[0]);
+  ok('verPedidosAntigos conta 1 linha sem data válida', s.estado.logs[0].includes('data válida: 1'));
+
+  s = preparar();
+  correr(s, 'limparPedidosAntigos');
+  ok('apaga as 5 linhas antigas que não são Cliente (novo, contactado, fechado, sem estado, reunião)', s.estado.linhas.length === 6, String(s.estado.linhas.length));
+  ok('ficam exatamente as linhas certas', JSON.stringify(nomes(s)) === JSON.stringify(['antiga-cliente', 'antiga-cliente-minusc', 'quase-12-meses', 'recente', 'data-em-texto']), nomes(s).join(','));
+  ok('nunca apaga o cabeçalho', s.estado.linhas[0][0] === 'Data e hora');
+  ok('Cliente fica sempre, mesmo com anos (e com espaços ou minúsculas)', nomes(s).includes('antiga-cliente') && nomes(s).includes('antiga-cliente-minusc'));
+  ok('linha só com menos de 12 meses fica', nomes(s).includes('quase-12-meses') && nomes(s).includes('recente'));
+  ok('linha sem data válida fica (nunca se apaga por engano)', nomes(s).includes('data-em-texto'));
+  ok('o registo diz 5 apagadas e 1 ignorada', s.estado.logs[0] === 'Linhas apagadas: 5. Ignoradas por não terem data válida: 1.', s.estado.logs[0]);
+  ok('o registo não tem nomes nem emails', !/example|antiga|recente/.test(s.estado.logs.join(' ')));
+  correr(s, 'limparPedidosAntigos');
+  ok('correr outra vez não apaga mais nada', s.estado.linhas.length === 6 && s.estado.logs[1].startsWith('Linhas apagadas: 0.'));
+  s.estado.cache = {};
+  const r = s.post(valido({ email: 'depois@example.com' }));
+  ok('depois da limpeza, um pedido novo grava-se a seguir às linhas que ficaram', r.ok && s.estado.linhas.length === 7 && s.estado.linhas[6][5] === 'Maria Silva');
+
+  s = preparar(); s.estado.lockOcupado = true;
+  correr(s, 'limparPedidosAntigos');
+  ok('com a folha ocupada adia e não apaga nada', s.estado.linhas.length === 11 && s.estado.logs[0].startsWith('Limpeza adiada'));
+
+  s = criarServidor(); s.estado.linhas = [COLUNAS_TESTE.slice()];
+  correr(s, 'limparPedidosAntigos');
+  ok('folha só com cabeçalho: não faz nada nem dá erro', s.estado.linhas.length === 1 && s.estado.logs[0].startsWith('Linhas apagadas: 0.'));
+
+  s = criarServidor();
+  s.estado.gatilhos.push({ fn: 'outraFuncao' });
+  correr(s, 'criarAcionadorMensal'); correr(s, 'criarAcionadorMensal');
+  const meus = s.estado.gatilhos.filter((g) => g.fn === 'limparPedidosAntigos');
+  ok('criarAcionadorMensal cria um só acionador, mesmo corrido duas vezes', meus.length === 1);
+  ok('o acionador é mensal, dia 1, às 3 horas', meus[0].dia === 1 && meus[0].hora === 3);
+  ok('não mexe nos outros acionadores', s.estado.gatilhos.some((g) => g.fn === 'outraFuncao'));
+
+  s = criarServidor(); s.estado.linhas = [COLUNAS_TESTE.slice()];
+  correr(s, 'atualizarListaEstado');
+  ok('atualizarListaEstado põe Cliente na lista', s.estado.validacao && s.estado.validacao.lista.includes('Cliente'));
 }
 
 console.log(`\n${total - falhas}/${total} testes passaram${falhas ? `, ${falhas} FALHARAM` : ''}.`);

@@ -66,7 +66,7 @@ Cada ponto diz o que se passa na Climiana, porque importa, e como está feito no
 ## Baixas
 
 ### 12. Sem estado do pedido
-- **Climiana:** a folha não tem coluna de acompanhamento. **Anabela:** coluna "Estado" com lista (Novo, Contactado, Reunião marcada, Fechado). **Corrigir:** acrescentar (útil para um CRM).
+- **Climiana:** a folha não tem coluna de acompanhamento. **Anabela:** coluna "Estado" com lista (Novo, Contactado, Reunião marcada, Cliente, Fechado). **Corrigir:** acrescentar (útil para um CRM).
 
 ### 13. O código está copiado em vários sítios
 - **Climiana:** o mesmo script está em `docs/apps-script-orcamento.gs`, dentro do `docs/orcamento-google-sheets.md` e dentro de `_backup/...`. Corrigir um e esquecer os outros deixa o código inseguro à vista. **Anabela:** uma só cópia (`Codigo.gs`); o guia só aponta para ela.

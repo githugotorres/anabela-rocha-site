@@ -52,7 +52,7 @@ O script **não tem chaves nem segredos** e não leva o ID da folha: usa a folha
 1. No editor, na barra de cima, escolher a função **`testarFormulario`** e carregar em **Executar**.
 2. O Google vai pedir autorização (ler e escrever na folha, enviar emails). A Dra. Anabela aceita. Se aparecer "O Google não validou esta aplicação", é normal porque o script é dela e não está na loja: escolher **Avançadas** e depois **Aceder a Pedidos do site (não seguro)**.
 3. Confirmar três coisas:
-   - Na folha apareceu o separador `Pedidos`, com **uma** linha em que a coluna "Teste" diz `TESTE`, o Estado é `Novo` e a coluna Estado tem uma lista (Novo, Contactado, Reunião marcada, Fechado).
+   - Na folha apareceu o separador `Pedidos`, com **uma** linha em que a coluna "Teste" diz `TESTE`, o Estado é `Novo` e a coluna Estado tem uma lista (Novo, Contactado, Reunião marcada, Cliente, Fechado).
    - Chegou um email a anabelarocha-46953p@adv.oa.pt com `[TESTE]` no assunto, com o nome, o tipo de contacto e a ligação para a folha, **sem** o texto do pedido (ver também o spam).
    - No editor, em **Registo de execução**, aparece `Linhas criadas: 1 (deve ser 1)`.
 4. Apagar a linha de teste.
@@ -111,11 +111,12 @@ Limitação honesta: o Apps Script não mostra o endereço IP de quem envia, por
 node apps-script/testes/simulador.test.js
 ```
 
-Corre o script contra uma folha, um email, uma cache e bloqueios simulados. Não usa contas nem envia nada. Tem de mostrar `113/113 testes passaram`. Correr sempre que se mexer no `Codigo.gs`.
+Corre o script contra uma folha, um email, uma cache e bloqueios simulados. Não usa contas nem envia nada. Tem de mostrar `132/132 testes passaram`. Correr sempre que se mexer no `Codigo.gs`.
 
 ## Usar a folha no dia a dia
 
-- Cada pedido novo chega com Estado **Novo**. A Dra. Anabela muda para **Contactado**, **Reunião marcada** ou **Fechado** na lista da coluna.
+- Cada pedido novo chega com Estado **Novo**. A Dra. Anabela muda para **Contactado**, **Reunião marcada**, **Cliente** ou **Fechado** na lista da coluna.
+- Quando um contacto se tornar cliente, mudar o Estado para **Cliente** antes de passarem 12 meses. As linhas com Estado Cliente nunca são apagadas pela limpeza mensal; todas as outras são apagadas 12 meses depois do pedido (ver `docs/limpeza-mensal.md`).
 - A coluna **Origem** diz de que formulário veio (Página inicial ou Consultores).
 - Linhas de teste: coluna "Teste" com `TESTE`. Podem ser apagadas.
 
@@ -133,4 +134,4 @@ Depois de mudar o código no editor: **Implementar > Gerir implementações**, l
 
 - O Google limita os emails enviados por Apps Script por dia (cerca de 100 em contas gratuitas, mais em Google Workspace). Para o volume de um site de advogada não deve ser problema; o limite por minuto ajuda a não gastar a quota com spam. Confirmar a quota atual na documentação do Google.
 - Se o email falhar, o pedido fica na mesma guardado na folha.
-- O prazo de conservação dos dados é uma decisão da Dra. Anabela (ver a lista de pontos por decidir). Quando estiver definido, apagar à mão as linhas antigas da folha e os emails.
+- O prazo de conservação é de 12 meses depois do pedido, salvo se a pessoa se tornar cliente (política de privacidade, ponto 5). A limpeza mensal da folha está em `docs/limpeza-mensal.md`; instalá-la depois de o formulário estar a funcionar. Os emails de aviso têm de ser apagados à mão (explicado nesse guia).

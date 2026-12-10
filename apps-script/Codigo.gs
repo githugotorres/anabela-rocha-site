@@ -18,7 +18,10 @@ const CONFIG = {
   MAX_TOTAL: 4000,
 };
 
-const ESTADOS = ['Novo', 'Contactado', 'Reunião marcada', 'Fechado'];
+const ESTADOS = ['Novo', 'Contactado', 'Reunião marcada', 'Cliente', 'Fechado'];
+// Conservação: os pedidos são apagados 12 meses depois da data do pedido, salvo se o Estado for Cliente.
+const MESES_CONSERVACAO = 12;
+const ESTADO_CLIENTE = 'Cliente';
 const COLUNAS = [
   'Data e hora', 'Origem', 'Estado', 'Tipo de contacto', 'Área', 'Nome completo', 'Agência',
   'Email', 'Telemóvel', 'Imóvel ou processo', 'Dias preferidos', 'Período do dia', 'Assunto',
@@ -198,7 +201,7 @@ function obterFolha() {
   if (folha.getLastRow() === 0) {
     folha.getRange(1, 1, 1, COLUNAS.length).setValues([COLUNAS]).setFontWeight('bold');
     folha.setFrozenRows(1);
-    // Lista de escolha na coluna Estado (Novo, Contactado, Reunião marcada, Fechado).
+    // Lista de escolha na coluna Estado (Novo, Contactado, Reunião marcada, Cliente, Fechado).
     const regra = SpreadsheetApp.newDataValidation().requireValueInList(ESTADOS, true).setAllowInvalid(false).build();
     folha.getRange(2, COLUNAS.indexOf('Estado') + 1, folha.getMaxRows() - 1, 1).setDataValidation(regra);
   }
@@ -258,6 +261,77 @@ function enviarEmail(d, urlFolha, teste) {
 
 function responder(objeto) {
   return ContentService.createTextOutput(JSON.stringify(objeto)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Limpeza mensal: apaga os pedidos com mais de 12 meses, exceto os marcados como Cliente.
+// Guia: docs/limpeza-mensal.md. Nos registos aparecem só números, nunca dados de pessoas.
+// Estas funções não levam parâmetros de propósito: um acionador passa-lhes um objeto de evento.
+
+/**
+ * Procura as linhas a apagar (a partir da linha 2). Não altera nada.
+ * Só conta como antiga uma linha com uma data válida na coluna A. Sem data válida, fica e é contada em semData.
+ */
+function encontrarAntigos(folha, agora) {
+  const limite = new Date(agora.getTime());
+  limite.setMonth(limite.getMonth() - MESES_CONSERVACAO);
+  const resultado = { linhas: [], semData: 0 };
+  const ultima = folha.getLastRow();
+  if (ultima < 2) return resultado;
+  const colEstado = COLUNAS.indexOf('Estado');
+  const valores = folha.getRange(2, 1, ultima - 1, COLUNAS.length).getValues();
+  valores.forEach(function (linha, i) {
+    const vazia = linha.every(function (c) { return c === '' || c === null || c === undefined; });
+    if (vazia) return;
+    const data = linha[0];
+    if (Object.prototype.toString.call(data) !== '[object Date]' || isNaN(data.getTime())) { resultado.semData++; return; }
+    if (String(linha[colEstado]).trim().toLowerCase() === ESTADO_CLIENTE.toLowerCase()) return;
+    if (data.getTime() < limite.getTime()) resultado.linhas.push(i + 2);
+  });
+  return resultado;
+}
+
+/** Só para ver: regista quantas linhas seriam apagadas, sem apagar nada. */
+function verPedidosAntigos() {
+  const folha = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.SHEET_NAME);
+  if (!folha) { Logger.log('Não existe o separador ' + CONFIG.SHEET_NAME + '.'); return; }
+  const r = encontrarAntigos(folha, new Date());
+  Logger.log('Linhas que seriam apagadas: ' + r.linhas.length + (r.linhas.length ? ' (linhas ' + r.linhas.join(', ') + ')' : '') +
+    '. Ignoradas por não terem data válida: ' + r.semData + '.');
+}
+
+/** Corre todos os meses (acionador). Apaga as linhas com mais de 12 meses que não estejam marcadas como Cliente. */
+function limparPedidosAntigos() {
+  const lock = LockService.getScriptLock();
+  try { lock.waitLock(30000); } catch (e) { Logger.log('Limpeza adiada: a folha estava ocupada.'); return; }
+  try {
+    const folha = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.SHEET_NAME);
+    if (!folha) { Logger.log('Não existe o separador ' + CONFIG.SHEET_NAME + '.'); return; }
+    const r = encontrarAntigos(folha, new Date());
+    // De baixo para cima, para os números das linhas ainda por apagar não mudarem.
+    for (let i = r.linhas.length - 1; i >= 0; i--) folha.deleteRow(r.linhas[i]);
+    Logger.log('Linhas apagadas: ' + r.linhas.length + '. Ignoradas por não terem data válida: ' + r.semData + '.');
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Correr uma vez no editor: põe a lista da coluna Estado com a opção Cliente, em todas as linhas. */
+function atualizarListaEstado() {
+  const folha = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.SHEET_NAME);
+  if (!folha) { Logger.log('Não existe o separador ' + CONFIG.SHEET_NAME + '.'); return; }
+  const regra = SpreadsheetApp.newDataValidation().requireValueInList(ESTADOS, true).setAllowInvalid(false).build();
+  folha.getRange(2, COLUNAS.indexOf('Estado') + 1, Math.max(folha.getMaxRows() - 1, 1), 1).setDataValidation(regra);
+  Logger.log('Lista de Estado: ' + ESTADOS.join(', ') + '.');
+}
+
+/** Correr uma vez no editor: cria o acionador mensal (dia 1, entre as 03:00 e as 04:00). Pode correr-se outra vez sem duplicar. */
+function criarAcionadorMensal() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'limparPedidosAntigos') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('limparPedidosAntigos').timeBased().onMonthDay(1).atHour(3).create();
+  Logger.log('Acionador criado: limparPedidosAntigos, no dia 1 de cada mês, entre as 03:00 e as 04:00.');
 }
 
 // ---------------------------------------------------------------------------------------------
