@@ -39,7 +39,7 @@ Não há imagens geradas por IA no site.
 
 ## O que só se pode fazer fora do código
 - ~~Criar a folha e publicar o script na conta Google da Dra. Anabela~~ (feito a 10/12/2026, `docs/formulario-google-sheets.md`). Falta instalar a limpeza mensal (`docs/limpeza-mensal.md`) e apagar à mão os emails de aviso com mais de 12 meses.
-- Ligar o domínio anabelarocha.pt (`docs/dominio-github-pages.md`).
+- Comprar e ligar o domínio anabelarocha.pt (`docs/dominio-github-pages.md`). A troca no código está preparada e testada (`tools/trocar-dominio.js`); falta o registo do domínio (titular: a Dra. Anabela) e o DNS.
 - Criar o perfil profissional no Google (só depois faz sentido a secção Opiniões).
 - Confirmar as regras de publicidade dos advogados (Estatuto da Ordem dos Advogados) antes de ativar Opiniões e Parcerias.
 - Guardar licenças e autorizações das fotografias, dos vídeos e da imagem do aperto de mão.

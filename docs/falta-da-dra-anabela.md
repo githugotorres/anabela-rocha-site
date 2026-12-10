@@ -21,6 +21,9 @@ Lista do que depende de decisões ou de informação da Dra. Anabela. **Nada dis
 - [ ] **Frases do site a rever** (podem soar a autoelogio ou promessa; não foram reescritas): "Aconselhamento jurídico de elevada exigência"; "O rigor jurídico ao serviço do essencial"; "Competência transversal"; "O detalhe muda tudo"; "Seriedade que se sente"; "apoio jurídico e fiscal especializado" (convém ver se "especializado" é compatível com as regras da Ordem); "intervenção especializada"; "atenção genuína às pessoas"; "Direito com critério. Relações com futuro."
 - [ ] Confirmar o parágrafo "O seu trabalho é acompanhar o negócio. O meu é ajudá-lo…" na página de consultores.
 
+## Domínio
+- [ ] **Comprar `anabelarocha.pt`**, com a Dra. Anabela como titular (ainda não está registado). Depois seguir `docs/dominio-github-pages.md`: o código está pronto e a troca é o comando `node tools/trocar-dominio.js anabelarocha.pt`.
+
 ## Notas da reunião
 - [ ] Nas notas da reunião estava "corrigir email e pôr telemóvel", mas o site já tem os contactos certos. Confirmar a que se referia.
 
