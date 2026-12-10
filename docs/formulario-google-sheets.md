@@ -111,7 +111,7 @@ Limitação honesta: o Apps Script não mostra o endereço IP de quem envia, por
 node apps-script/testes/simulador.test.js
 ```
 
-Corre o script contra uma folha, um email, uma cache e bloqueios simulados. Não usa contas nem envia nada. Tem de mostrar `92/92 testes passaram`. Correr sempre que se mexer no `Codigo.gs`.
+Corre o script contra uma folha, um email, uma cache e bloqueios simulados. Não usa contas nem envia nada. Tem de mostrar `113/113 testes passaram`. Correr sempre que se mexer no `Codigo.gs`.
 
 ## Usar a folha no dia a dia
 
