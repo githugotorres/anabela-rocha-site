@@ -200,7 +200,8 @@ console.log('\n8. Nenhum segredo no código público');
   const ficheiros = execSync('git ls-files', { cwd: path.join(__dirname, '..', '..') }).toString().split('\n').filter((f) => /\.(js|gs|html|md|css|json|xml)$/.test(f) && !f.includes('testes/'));
   const padroes = { 'URL de Web App do Apps Script': /script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}/, 'ID de folha Google': /spreadsheets\/d\/[A-Za-z0-9_-]{30,}/, 'chave de API Google': /AIza[0-9A-Za-z_-]{30,}/, 'chave privada': /BEGIN (RSA |EC )?PRIVATE KEY/, 'ID longo em SPREADSHEET_ID': /SPREADSHEET_ID\s*[:=]\s*['"][A-Za-z0-9_-]{20,}/ };
   Object.entries(padroes).forEach(([nome, re]) => {
-    const achados = ficheiros.filter((f) => re.test(fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8')));
+    // O URL /exec do Web App é público por desenho (o browser precisa dele) e vive só em config.js.
+    const achados = ficheiros.filter((f) => !(nome === 'URL de Web App do Apps Script' && f === 'config.js') && re.test(fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8')));
     ok(`sem ${nome}`, achados.length === 0, achados.join(', '));
   });
 }
@@ -212,7 +213,7 @@ console.log('\n8b. Nenhum segredo em todo o histórico do Git');
   const commits = execSync('git rev-list --all', { cwd: raiz }).toString().trim().split('\n');
   Object.entries(padroes).forEach(([nome, re]) => {
     let achados = '';
-    try { achados = execFileSync('git', ['grep', '-lE', re, ...commits, '--', '.', ':(exclude)apps-script/testes'], { cwd: raiz, maxBuffer: 1 << 26 }).toString(); } catch (e) { achados = e.status === 1 ? '' : 'ERRO NA PESQUISA: ' + e.message; }
+    try { achados = execFileSync('git', ['grep', '-lE', re, ...commits, '--', '.', ':(exclude)apps-script/testes', ...(nome === 'URL de Web App' ? [':(exclude)config.js'] : [])], { cwd: raiz, maxBuffer: 1 << 26 }).toString(); } catch (e) { achados = e.status === 1 ? '' : 'ERRO NA PESQUISA: ' + e.message; }
     ok(`sem ${nome} em ${commits.length} commits`, achados.trim() === '', achados.trim().split('\n')[0]);
   });
 }
