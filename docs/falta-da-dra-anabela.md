@@ -30,7 +30,7 @@ Lista do que depende de decisões ou de informação da Dra. Anabela. **Nada dis
 ## Imagens
 - [ ] **`aperto-de-mao.jpg` (fotografia do aperto de mão)** foi **retirada do site** até haver licença de uso comercial. Origem desconhecida (sem metadados, entrou no repositório a 10/11/2026 sem fonte nem licença). Ou se encontra o comprovativo da licença (e se guarda), ou se escolhe outra fotografia, de preferência própria. A secção "Presença e critério" está composta sem foto. A cópia está em `~/Documents/anabela-rocha-originais/sem-licenca/`.
 - [ ] **Fotografias e vídeos da sessão de 14/09/2026:** os originais identificam, nos metadados, quem fotografou (o nome não consta aqui, está nos ficheiros guardados à parte). Confirmar que a Dra. Anabela tem autorização para os usar no site e guardar esse registo.
-- [ ] **Histórico do Git:** os originais já retirados ainda existem no histórico do repositório público (ver relatório final). Decidir se é preciso limpá-lo.
+- [x] **Histórico do Git:** resolvido a 10/12/2026. O repositório foi recomeçado do zero (commit inicial `4fedebf`) e os commits antigos que tinham os originais (`a2dcdfb` e `93b58cb`) já não existem no GitHub. O histórico atual só tem as versões otimizadas e sem metadados que estão publicadas. Já não há nada a limpar.
 
 ## Logótipos
 - [ ] Os ficheiros `logo-preto.png` e `logo-branco.png` têm a palavra "ADVOGADA" desenhada na imagem. Já **não estão no projeto** (não eram usados); estão em `~/Documents/anabela-rocha-originais/sem-uso/`. Se forem precisos noutros materiais, a versão nova tem de ser feita pela Dra. Anabela ou pelo Hugo.
