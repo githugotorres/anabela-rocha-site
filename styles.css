@@ -91,3 +91,8 @@
 .visual-story{grid-template-columns:1fr;min-height:0}.visual-story-copy{display:grid;grid-template-columns:1fr 1fr;gap:10%;align-items:end;width:100%;max-width:1280px;margin:0 auto;padding:130px clamp(30px,7vw,100px) 120px}
 .visual-story-copy .vs-text>p{max-width:380px;margin:0 0 35px;color:#aec1bb;font-size:16px}
 @media(max-width:760px){.visual-story-copy{display:block;padding:90px 24px 80px}.visual-story-copy .vs-text{margin-top:36px}}
+
+/* Telemóvel e tablet: Contactos e Consultores iguais aos outros links do menu; setas em SVG (o carácter ↗ aparecia como emoji no iPhone). */
+.seta svg{display:inline-block;width:.8em;height:.8em;vertical-align:-.06em}
+@media(max-width:1240px){.site-nav .nav-destaque,.site-nav .nav-destaque.nav-turquesa{align-self:stretch;padding:14px 0;border:0;border-radius:0;font-style:normal;color:inherit}.site-nav .nav-destaque[aria-current="page"]{color:var(--copper)}}
+@media(max-width:760px){.site-nav .nav-destaque,.site-nav .nav-destaque.nav-turquesa{padding:15px 0}}
